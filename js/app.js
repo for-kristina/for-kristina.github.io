@@ -19,7 +19,15 @@
     paperHost: $("#paperHost"),
     petals: $("#petals"),
     notes: $("#notes"),
+    reasonsList: $("#reasonsList"),
     promisesList: $("#promisesList"),
+    finalAsk: $("#finalAsk"),
+    noLink: $("#noLink"),
+    noOutcome: $("#noOutcome"),
+    noKicker: $("#noKicker"),
+    noTitle: $("#noTitle"),
+    noText: $("#noText"),
+    noBack: $("#noBack"),
     finalSlide: $("#finalSlide"),
     finalQuestion: $("#finalQuestion"),
     finalNote: $("#finalNote"),
@@ -269,6 +277,17 @@
     });
   }
 
+  function buildReasons() {
+    if (!el.reasonsList || !Array.isArray(C.reasons)) return;
+
+    C.reasons.forEach((text, i) => {
+      const li = document.createElement("li");
+      li.dataset.n = String(i + 1);
+      li.textContent = text;
+      el.reasonsList.appendChild(li);
+    });
+  }
+
   function buildPromises() {
     if (!el.promisesList || !Array.isArray(C.promises)) return;
 
@@ -504,7 +523,10 @@
      ========================================================== */
 
   function initFinal() {
-    const { yesBtn, noBtn, choices, finalQuestion, finalNote, hearts, tgAgain } = el;
+    const {
+      yesBtn, noBtn, choices, finalQuestion, finalNote, hearts, tgAgain,
+      finalAsk, noLink, noOutcome, noKicker, noTitle, noText, noBack: noBackBtn,
+    } = el;
     if (!yesBtn || !noBtn || !choices) return null;
 
     const data = C.final || {};
@@ -593,7 +615,51 @@
         finalNote.textContent = data.vanishNote || "";
         finalNote.hidden = false;
       }
+      if (noLink) noLink.hidden = false;
       yesBtn.classList.add("is-grown");
+    }
+
+    function showNoOutcome() {
+      if (!noOutcome) return;
+      if (noKicker) noKicker.textContent = data.noKicker || "";
+      if (noTitle) noTitle.textContent = data.noTitle || "";
+      if (noText) noText.textContent = data.noText || "";
+      if (noBackBtn) noBackBtn.textContent = data.noBack || "я передумала";
+      if (finalAsk) finalAsk.hidden = true;
+      noOutcome.hidden = false;
+      if (noBackBtn) noBackBtn.focus({ preventScroll: true });
+    }
+
+    function resetAsk() {
+      if (noOutcome) noOutcome.hidden = true;
+      if (finalAsk) finalAsk.hidden = false;
+      if (noLink) noLink.hidden = true;
+      if (tgAgain) tgAgain.hidden = true;
+
+      choices.classList.remove("is-done");
+      noBtn.hidden = false;
+      noBtn.classList.remove("is-loose", "is-gone");
+      noBtn.style.cssText = "";
+      noBtn.textContent = (data.no || "Нет").trim();
+
+      yesBtn.style.transform = "";
+      yesBtn.classList.remove("is-grown");
+
+      if (finalQuestion) {
+        finalQuestion.textContent = data.question || "Ты ко мне вернёшься?";
+        finalQuestion.style.opacity = "1";
+        finalQuestion.style.transform = "none";
+      }
+      if (finalNote) {
+        finalNote.textContent = "";
+        finalNote.hidden = true;
+      }
+
+      dodges = 0;
+      gone = false;
+      loose = false;
+      armed = true;
+      lastFlee = 0;
     }
 
     function flee(event) {
@@ -645,6 +711,9 @@
     if (window.matchMedia("(hover: hover)").matches) {
       noBtn.addEventListener("pointerenter", flee);
     }
+
+    if (noLink) noLink.addEventListener("click", showNoOutcome);
+    if (noBackBtn) noBackBtn.addEventListener("click", resetAsk);
 
     window.addEventListener(
       "resize",
@@ -778,6 +847,7 @@
       choices.classList.add("is-done");
       if (noBtn) noBtn.hidden = true;
       if (tgAgain) tgAgain.hidden = false;
+      if (noLink) noLink.hidden = true;
       armed = true;
 
       if (data.yesTitle && finalQuestion) {
@@ -1024,6 +1094,7 @@
   initHero();
   buildLineSlides();
   buildNotes();
+  buildReasons();
   buildPromises();
   buildBackgroundFX();
   initPetals();

@@ -60,6 +60,17 @@
       <div class="notes" id="notes"></div>
     </section>
 
+    <section class="slide slide--content slide--reasons" id="reasonsSlide">
+      <header class="sectionHead">
+        <p class="sectionHead__kicker">почему ты особенная</p>
+        <h2 class="sectionHead__title">100 причин</h2>
+      </header>
+      <div class="reasonsCard" id="reasonsCard">
+        <ol class="reasons" id="reasonsList"></ol>
+      </div>
+      <p class="reasonsHint" aria-hidden="true">листай внутри ↓</p>
+    </section>
+
     <section class="slide slide--content" id="promisesSlide">
       <header class="sectionHead">
         <p class="sectionHead__kicker">без громких слов</p>
@@ -71,14 +82,24 @@
     <section class="slide slide--final" id="finalSlide">
       <div class="final__glow" aria-hidden="true"></div>
       <div class="final__inner">
-        <p class="final__kicker">и последнее</p>
-        <h2 class="final__question" id="finalQuestion">Ты ко мне вернёшься?</h2>
-        <p class="final__note" id="finalNote" hidden></p>
-        <div class="choices" id="choices">
-          <button class="btn btn--yes" id="yesBtn" type="button">Да</button>
-          <button class="btn btn--no" id="noBtn" type="button">Нет</button>
+        <div class="final__ask" id="finalAsk">
+          <p class="final__kicker">и последнее</p>
+          <h2 class="final__question" id="finalQuestion">Ты ко мне вернёшься?</h2>
+          <p class="final__note" id="finalNote" hidden></p>
+          <div class="choices" id="choices">
+            <button class="btn btn--yes" id="yesBtn" type="button">Да</button>
+            <button class="btn btn--no" id="noBtn" type="button">Нет</button>
+          </div>
+          <button class="final__again" id="tgAgain" type="button" hidden>открыть бота ещё раз</button>
+          <button class="final__noLink" id="noLink" type="button" hidden>ну нет</button>
         </div>
-        <button class="final__again" id="tgAgain" type="button" hidden>открыть бота ещё раз</button>
+
+        <div class="final__noOutcome" id="noOutcome" hidden>
+          <p class="final__kicker" id="noKicker">ну всё</p>
+          <h2 class="final__question" id="noTitle">Тогда без макарон.</h2>
+          <p class="final__note" id="noText">Моих макарон с фаршем ты больше не попробуешь. А ты их любишь.</p>
+          <button class="btn btn--ghost final__noBack" id="noBack" type="button">я передумала</button>
+        </div>
       </div>
       <div class="hearts" id="hearts" aria-hidden="true"></div>
     </section>
