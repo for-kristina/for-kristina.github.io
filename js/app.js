@@ -637,10 +637,9 @@
       if (tgAgain) tgAgain.hidden = true;
 
       choices.classList.remove("is-done");
-      noBtn.hidden = false;
+      noBtn.hidden = true;
       noBtn.classList.remove("is-loose", "is-gone");
       noBtn.style.cssText = "";
-      noBtn.textContent = (data.no || "Нет").trim();
 
       yesBtn.style.transform = "";
       yesBtn.classList.remove("is-grown");
@@ -651,8 +650,8 @@
         finalQuestion.style.transform = "none";
       }
       if (finalNote) {
-        finalNote.textContent = "";
-        finalNote.hidden = true;
+        finalNote.textContent = data.backNote || "";
+        finalNote.hidden = !data.backNote;
       }
 
       dodges = 0;
