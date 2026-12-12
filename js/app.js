@@ -649,6 +649,15 @@
     audio.volume = 0;
     audio.loop = true;
 
+    const seekToBody = () => {
+      if (audio.readyState >= 1 && audio.currentTime < 0.05) {
+        audio.currentTime = 3.16;
+      }
+    };
+
+    audio.addEventListener("loadedmetadata", seekToBody, { once: true });
+    if (audio.readyState >= 1) seekToBody();
+
     function fadeTo(value, duration) {
       cancelAnimationFrame(fadeRaf);
       const from = audio.volume;
@@ -672,6 +681,11 @@
     function play() {
       if (playing || starting) return;
       starting = true;
+
+      // файл начинается со стыка (кроссфейд), поэтому первый запуск — сразу с тела лупа
+      if (audio.readyState >= 1 && audio.currentTime < 0.05) {
+        audio.currentTime = 3.16;
+      }
 
       const promise = audio.play();
       const ready = promise && promise.then ? promise : Promise.resolve();
