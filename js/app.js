@@ -34,6 +34,7 @@
     tgLink: $("#tgLink"),
     tgSmall: $("#tgSmall"),
     tgClose: $("#tgClose"),
+    tgAgain: $("#tgAgain"),
     music: $("#music"),
     musicBtn: $("#musicBtn"),
     soundHint: $("#soundHint"),
@@ -443,6 +444,11 @@
         page.appendChild(sign);
       }
 
+      const num = document.createElement("p");
+      num.className = "paper__num";
+      num.textContent = `${pageIndex + 1} / ${chunks.length}`;
+      page.appendChild(num);
+
       el.paperHost.appendChild(page);
     });
 
@@ -498,7 +504,7 @@
      ========================================================== */
 
   function initFinal() {
-    const { yesBtn, noBtn, choices, finalQuestion, finalNote, hearts } = el;
+    const { yesBtn, noBtn, choices, finalQuestion, finalNote, hearts, tgAgain } = el;
     if (!yesBtn || !noBtn || !choices) return null;
 
     const data = C.final || {};
@@ -544,6 +550,10 @@
     function safeSpot(width, height) {
       const pad = 14;
       const yesRect = yesBtn.getBoundingClientRect();
+      const avoid = [yesBtn, finalQuestion, el.musicBtn, el.soundHint, tgAgain]
+        .filter((node) => node && !node.hidden)
+        .map((node) => node.getBoundingClientRect());
+
       let best = { x: pad, y: pad, score: -1 };
 
       for (let attempt = 0; attempt < 40; attempt++) {
@@ -554,14 +564,17 @@
         const dy = y + height / 2 - (yesRect.top + yesRect.height / 2);
         const distance = Math.hypot(dx, dy);
 
-        const overlapsYes = !(
-          x + width < yesRect.left - 24 ||
-          x > yesRect.right + 24 ||
-          y + height < yesRect.top - 24 ||
-          y > yesRect.bottom + 24
+        const hits = avoid.some(
+          (r) =>
+            !(
+              x + width < r.left - 16 ||
+              x > r.right + 16 ||
+              y + height < r.top - 16 ||
+              y > r.bottom + 16
+            )
         );
 
-        if (!overlapsYes && distance > best.score) {
+        if (!hits && distance > best.score) {
           best = { x, y, score: distance };
         }
         if (best.score > Math.min(window.innerWidth, window.innerHeight) * 0.45) break;
@@ -665,6 +678,12 @@
       }
     }
 
+    function setInert(on) {
+      [el.stage, el.nav, el.musicBtn, el.soundHint].forEach((node) => {
+        if (node) node.inert = on;
+      });
+    }
+
     function openTelegram() {
       if (window.__pauseMusic) window.__pauseMusic();
 
@@ -689,9 +708,12 @@
       }
 
       if (el.tg) {
+        setInert(true);
         el.tg.classList.add("is-open");
         el.tg.setAttribute("aria-hidden", "false");
-        if (el.tgClose) el.tgClose.focus({ preventScroll: true });
+        window.setTimeout(() => {
+          if (el.tgClose) el.tgClose.focus({ preventScroll: true });
+        }, 80);
       }
     }
 
@@ -699,7 +721,20 @@
       if (!el.tg) return;
       el.tg.classList.remove("is-open");
       el.tg.setAttribute("aria-hidden", "true");
-      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+
+      if (el.stage) el.stage.inert = false;
+      if (el.musicBtn) el.musicBtn.inert = false;
+      if (el.soundHint) el.soundHint.inert = true;
+      if (el.nav) el.nav.inert = el.nav.classList.contains("is-hidden");
+      if (tgAgain) tgAgain.inert = false;
+
+      window.setTimeout(() => {
+        if (tgAgain && !tgAgain.hidden) {
+          tgAgain.focus({ preventScroll: true });
+        } else if (document.activeElement && document.activeElement.blur) {
+          document.activeElement.blur();
+        }
+      }, 60);
     }
 
     if (el.tgClose) el.tgClose.addEventListener("click", closeTelegram);
@@ -708,10 +743,41 @@
         if (e.target === el.tg) closeTelegram();
       });
     }
+    if (tgAgain) tgAgain.addEventListener("click", openTelegram);
+
+    document.addEventListener("keydown", (e) => {
+      if (!el.tg || !el.tg.classList.contains("is-open")) return;
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeTelegram();
+        return;
+      }
+
+      if (e.key !== "Tab") return;
+
+      const items = [el.tgLink, el.tgClose].filter((n) => n && !n.hidden);
+      if (!items.length) return;
+
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+
+      if (e.shiftKey) {
+        if (active === first || !el.tg.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !el.tg.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
 
     yesBtn.addEventListener("click", () => {
       choices.classList.add("is-done");
       if (noBtn) noBtn.hidden = true;
+      if (tgAgain) tgAgain.hidden = false;
       armed = true;
 
       if (data.yesTitle && finalQuestion) {
@@ -747,6 +813,7 @@
     const btn = el.musicBtn;
     const hint = el.soundHint;
     if (!audio || !btn) return;
+    if (hint) hint.inert = true;
 
     const TARGET = 0.38;
     let playing = false;
@@ -784,7 +851,10 @@
       btn.classList.toggle("is-on", value);
       btn.setAttribute("aria-pressed", String(value));
       btn.setAttribute("aria-label", value ? "Выключить музыку" : "Включить музыку");
-      if (value && hint) hint.classList.add("is-hidden");
+      if (value && hint) {
+        hint.classList.add("is-hidden");
+        hint.inert = true;
+      }
     }
 
     function play() {
@@ -811,7 +881,10 @@
           if (id !== session) return;
           starting = false;
           setPlaying(false);
-          if (hint) hint.classList.remove("is-hidden");
+          if (hint) {
+            hint.classList.remove("is-hidden");
+            hint.inert = false;
+          }
         });
     }
 
@@ -875,6 +948,8 @@
       const onFinal = deck.current === deck.finalIndex;
 
       el.nav.classList.toggle("is-hidden", onFinal);
+      el.nav.inert = onFinal;
+      el.nav.setAttribute("aria-hidden", String(onFinal));
       el.nextBtn.textContent = onLetter && !letter.opened ? "Открыть письмо" : "Дальше";
     }
 
@@ -885,7 +960,10 @@
       }
       updateNav();
       if (heart) heart.setVisible(deck.current === 0);
-      if (el.soundHint && deck.current !== 0) el.soundHint.classList.add("is-hidden");
+      if (el.soundHint && deck.current !== 0) {
+        el.soundHint.classList.add("is-hidden");
+        el.soundHint.inert = true;
+      }
       if (deck.current === deck.finalIndex && finalCtl) finalCtl.arm();
     }
 
@@ -921,15 +999,12 @@
     el.nextBtn.addEventListener("click", advance);
 
     document.addEventListener("keydown", (e) => {
-      if (el.tg && el.tg.classList.contains("is-open")) {
-        if (e.key === "Escape") {
-          el.tg.classList.remove("is-open");
-          el.tg.setAttribute("aria-hidden", "true");
-        }
-        return;
-      }
+      if (el.tg && el.tg.classList.contains("is-open")) return;
       if (!["ArrowRight", "ArrowDown", " ", "Enter"].includes(e.key)) return;
-      if (e.target.closest("button, a")) return;
+
+      const isActivation = e.key === "Enter" || e.key === " ";
+      if (isActivation && e.target.closest("button, a")) return;
+
       e.preventDefault();
       advance();
     });

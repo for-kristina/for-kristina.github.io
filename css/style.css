@@ -120,6 +120,7 @@ button {
   transition: transform 0.35s var(--ease), background 0.35s var(--ease),
     border-color 0.35s var(--ease), box-shadow 0.35s var(--ease), color 0.35s var(--ease);
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .btn--next {
@@ -486,7 +487,7 @@ button {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(84vw, 780px);
+  width: min(84vw, 780px, 76vh);
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
@@ -509,6 +510,8 @@ button {
   filter: drop-shadow(0 34px 44px rgba(84, 48, 36, 0.28));
   transition: transform 0.7s var(--ease), opacity 0.6s var(--ease);
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
 }
 
 .envelope:hover {
@@ -649,6 +652,7 @@ button {
 }
 
 .paper {
+  position: relative;
   display: none;
   width: min(640px, 92vw);
   min-height: clamp(340px, 50vh, 480px);
@@ -724,6 +728,18 @@ button {
   color: #4d322b !important;
 }
 
+.paper__num {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  translate: -50% 0;
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 0.52rem;
+  letter-spacing: 0.22em;
+  color: #c3a291;
+}
+
 /* ---------- заголовки секций ---------- */
 
 .slide--content {
@@ -744,7 +760,7 @@ button {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(92vw, 900px);
+  width: min(92vw, 900px, 82vh);
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
@@ -969,7 +985,7 @@ button {
 .final__glow {
   position: absolute;
   z-index: 0;
-  width: min(90vw, 720px);
+  width: min(90vw, 720px, 88vh);
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(201, 85, 106, 0.22), transparent 62%);
@@ -1035,6 +1051,26 @@ button {
   pointer-events: none;
   opacity: 0;
   transform: translateY(-8px) scale(0.96);
+}
+
+.final__again {
+  margin-top: 22px;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  font-family: var(--sans);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(231, 154, 166, 0.75);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.final__again:hover {
+  color: #fff;
 }
 
 /* кнопка «нет», которая сбегает */
@@ -1134,6 +1170,7 @@ button {
   cursor: pointer;
   transition: border-color 0.3s, background 0.3s, transform 0.3s;
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .musicBtn:hover {
@@ -1203,6 +1240,7 @@ button {
   animation: hintFloat 2.8s ease-in-out infinite;
   transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 .soundHint::after {
@@ -1385,6 +1423,33 @@ button {
   }
 }
 
+@media (max-width: 380px) {
+  .nav {
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .nav .btn--next {
+    padding: 14px 22px;
+    font-size: 0.74rem;
+    letter-spacing: 0.1em;
+  }
+
+  .musicBtn {
+    width: 42px;
+    height: 42px;
+    right: 12px;
+  }
+
+  .soundHint {
+    right: 12px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    padding: 8px 11px;
+    font-size: 0.54rem;
+  }
+}
+
 @media (max-height: 700px) {
   .slide {
     padding-top: 46px;
@@ -1403,6 +1468,149 @@ button {
   .note__text {
     font-size: 0.74rem;
   }
+
+  .paper {
+    min-height: auto;
+    padding: 22px 20px 34px;
+  }
+
+  .paper__date {
+    margin-bottom: 12px;
+  }
+
+  .paper__to {
+    margin-bottom: 10px;
+    font-size: 1.5rem;
+  }
+
+  .paper__body p {
+    font-size: 0.92rem;
+    line-height: 1.52;
+    margin-bottom: 0.7em;
+  }
+
+  .paper__sign {
+    margin-top: 14px !important;
+    font-size: 1.35rem !important;
+  }
+
+  .paper__num {
+    bottom: 8px;
+  }
+}
+
+@media (max-height: 480px) {
+  .slide {
+    padding-top: 20px;
+    padding-bottom: 78px;
+  }
+
+  .slide--letter {
+    justify-content: center;
+    padding-top: 20px;
+  }
+
+  .slide--content {
+    justify-content: flex-start;
+    padding-top: 18px;
+  }
+
+  .paper {
+    padding: 14px 18px 26px;
+    min-height: auto;
+  }
+
+  .paper__date {
+    display: none;
+  }
+
+  .paper__to {
+    font-size: 1.1rem;
+    margin-bottom: 6px;
+  }
+
+  .paper__body p {
+    font-size: 0.78rem;
+    line-height: 1.42;
+    margin-bottom: 0.55em;
+  }
+
+  .paper__sign {
+    margin-top: 8px !important;
+    font-size: 1.05rem !important;
+  }
+
+  .paper__num {
+    display: none;
+  }
+
+  .sectionHead {
+    margin-bottom: 10px;
+  }
+
+  .sectionHead__kicker {
+    margin-bottom: 4px;
+  }
+
+  .sectionHead__title {
+    font-size: 1.5rem;
+  }
+
+  .note {
+    padding: 10px 12px;
+  }
+
+  .note__date {
+    margin-bottom: 4px;
+  }
+
+  .note__title {
+    margin-bottom: 4px;
+    font-size: 0.98rem;
+  }
+
+  .note__text {
+    font-size: 0.68rem;
+    line-height: 1.4;
+  }
+
+  .promise {
+    flex-direction: row;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .promise__title {
+    font-size: 0.95rem;
+  }
+
+  .promise__text {
+    font-size: 0.68rem;
+    line-height: 1.4;
+  }
+
+  .final__kicker {
+    margin-bottom: 10px;
+  }
+
+  .final__question {
+    margin-bottom: 22px;
+    font-size: 1.7rem;
+  }
+
+  .final__note {
+    margin: -8px 0 16px;
+  }
+
+  .choices {
+    min-height: 48px;
+  }
+}
+
+@media (max-height: 480px) and (max-width: 600px) {
+  .slide--letter {
+    justify-content: flex-start;
+  }
 }
 
 :focus-visible {
@@ -1416,8 +1624,10 @@ button {
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
   }
 
   .hero__title {
