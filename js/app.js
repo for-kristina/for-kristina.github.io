@@ -294,6 +294,109 @@
   }
 
   /* ==========================================================
+     живой фон: мягкие пятна света и звёздная пыль
+     ========================================================== */
+
+  const ORB_SPOTS = [
+    [4, 6, 52],
+    [74, 2, 44],
+    [6, 74, 56],
+    [72, 70, 46],
+    [38, -12, 40],
+  ];
+
+  function buildBackgroundFX() {
+    $$(".slide", el.stage).forEach((slide) => {
+      if (slide.classList.contains("slide--hero")) return;
+
+      const night = slide.classList.contains("slide--line") || slide.classList.contains("slide--final");
+      const fx = document.createElement("div");
+      fx.className = `fx ${night ? "fx--night" : "fx--day"}`;
+      fx.setAttribute("aria-hidden", "true");
+
+      const orbs = night ? 2 : 3;
+      for (let i = 0; i < orbs; i++) {
+        const spot = ORB_SPOTS[i % ORB_SPOTS.length];
+        const orb = document.createElement("i");
+        orb.className = "orb";
+        orb.style.left = `calc(${spot[0]}% + ${Math.round(Math.random() * 6 - 3)}%)`;
+        orb.style.top = `calc(${spot[1]}% + ${Math.round(Math.random() * 6 - 3)}%)`;
+        orb.style.width = `${spot[2]}vw`;
+        orb.style.setProperty("--dx", `${Math.round(24 + Math.random() * 50)}px`);
+        orb.style.setProperty("--dy", `${Math.round(-30 - Math.random() * 40)}px`);
+        orb.style.animationDuration = `${(38 + Math.random() * 26).toFixed(0)}s`;
+        orb.style.animationDelay = `${(-Math.random() * 30).toFixed(0)}s`;
+        orb.style.opacity = String(0.24 + Math.random() * 0.16);
+        fx.appendChild(orb);
+      }
+
+      if (night) {
+        const stars = window.innerWidth < 640 ? 18 : 30;
+        for (let i = 0; i < stars; i++) {
+          const star = document.createElement("i");
+          star.className = "star";
+          star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+          star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+          const size = 1 + Math.random() * 1.8;
+          star.style.width = `${size.toFixed(1)}px`;
+          star.style.height = `${size.toFixed(1)}px`;
+          star.style.animationDuration = `${(4 + Math.random() * 6).toFixed(1)}s`;
+          star.style.animationDelay = `${(-Math.random() * 8).toFixed(1)}s`;
+          star.style.opacity = String(0.12 + Math.random() * 0.3);
+          fx.appendChild(star);
+        }
+      }
+
+      if (slide.classList.contains("slide--line")) {
+        const echo = document.createElement("div");
+        echo.className = "heartEcho";
+        echo.innerHTML =
+          '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+          '<path d="M12 21s-7.5-4.7-7.5-9.6A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7.5 3.4C19.5 16.3 12 21 12 21z" ' +
+          'fill="none" stroke="currentColor" stroke-width="0.14" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        fx.appendChild(echo);
+      }
+
+      const dustCount = night ? 9 : 18;
+      for (let i = 0; i < dustCount; i++) {
+        const dust = document.createElement("i");
+        dust.className = "dust";
+        dust.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+        dust.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+        const size = 1.6 + Math.random() * 2.6;
+        dust.style.width = `${size.toFixed(1)}px`;
+        dust.style.height = `${size.toFixed(1)}px`;
+        dust.style.setProperty("--dx", `${Math.round(Math.random() * 36 - 18)}px`);
+        dust.style.setProperty("--dy", `${Math.round(-20 - Math.random() * 34)}px`);
+        dust.style.animationDuration = `${(18 + Math.random() * 16).toFixed(0)}s`;
+        dust.style.animationDelay = `${(-Math.random() * 30).toFixed(0)}s`;
+        dust.style.opacity = String(night ? 0.16 + Math.random() * 0.2 : 0.2 + Math.random() * 0.25);
+        fx.appendChild(dust);
+      }
+
+      if (!night) {
+        const motes = window.innerWidth < 640 ? 5 : 8;
+        for (let i = 0; i < motes; i++) {
+          const mote = document.createElement("span");
+          mote.className = "heartMote";
+          mote.textContent = Math.random() > 0.4 ? "♥" : "♡";
+          mote.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+          mote.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+          mote.style.fontSize = `${(10 + Math.random() * 12).toFixed(0)}px`;
+          mote.style.opacity = String(0.1 + Math.random() * 0.12);
+          mote.style.setProperty("--dx", `${Math.round(Math.random() * 44 - 22)}px`);
+          mote.style.setProperty("--dy", `${Math.round(-30 - Math.random() * 40)}px`);
+          mote.style.animationDuration = `${(22 + Math.random() * 16).toFixed(0)}s`;
+          mote.style.animationDelay = `${(-Math.random() * 30).toFixed(0)}s`;
+          fx.appendChild(mote);
+        }
+      }
+
+      slide.prepend(fx);
+    });
+  }
+
+  /* ==========================================================
      письмо: 3 страницы на бумаге
      ========================================================== */
 
@@ -826,6 +929,7 @@
   buildLineSlides();
   buildNotes();
   buildPromises();
+  buildBackgroundFX();
   initPetals();
   initMusic();
 

@@ -238,7 +238,18 @@ button {
   background: radial-gradient(70% 60% at 50% 50%, #1a1120 0%, #0e0b13 55%, #0b0910 100%);
 }
 
+.slide--line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 50%, transparent 52%, rgba(4, 3, 7, 0.6) 100%);
+}
+
 .lineText {
+  position: relative;
+  z-index: 1;
   max-width: 900px;
   margin: 0;
   font-family: var(--serif);
@@ -264,6 +275,144 @@ button {
     transform: none;
     filter: blur(0);
   }
+}
+
+/* ---------- живой фон ---------- */
+
+.fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(64px);
+  will-change: transform;
+  animation: orbFloat 46s ease-in-out infinite alternate;
+}
+
+.fx--night .orb {
+  background: radial-gradient(circle, rgba(201, 85, 106, 0.7), rgba(201, 85, 106, 0) 70%);
+}
+
+.fx--day .orb {
+  background: radial-gradient(circle, rgba(226, 120, 145, 0.62), rgba(226, 120, 145, 0) 70%);
+}
+
+.fx--day .orb:nth-child(2n) {
+  background: radial-gradient(circle, rgba(214, 170, 130, 0.55), rgba(214, 170, 130, 0) 70%);
+}
+
+@keyframes orbFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(var(--dx, 40px), calc(var(--dy, -30px) * 0.5), 0) scale(1.05);
+  }
+  100% {
+    transform: translate3d(var(--dx, 40px), var(--dy, -30px), 0) scale(1.1);
+  }
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 214, 224, 0.85);
+  animation: twinkle 6s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  0% {
+    opacity: 0.05;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0.55;
+    transform: scale(1.15);
+  }
+}
+
+.dust {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 8px rgba(255, 225, 232, 0.6);
+  animation: dustFloat 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.fx--day .dust {
+  background: rgba(255, 246, 244, 0.95);
+  box-shadow: 0 0 10px rgba(228, 150, 170, 0.5);
+}
+
+@keyframes dustFloat {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(var(--dx, 12px), var(--dy, -34px), 0);
+  }
+}
+
+.heartEcho {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(78vw, 680px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  color: rgba(224, 112, 132, 0.5);
+  opacity: 0.13;
+  animation: echoBreath 12s ease-in-out infinite alternate;
+}
+
+.heartEcho svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+@keyframes echoBreath {
+  from {
+    transform: scale(0.97);
+    opacity: 0.09;
+  }
+  to {
+    transform: scale(1.03);
+    opacity: 0.16;
+  }
+}
+
+.heartMote {
+  position: absolute;
+  font-family: var(--serif);
+  color: #c9556a;
+  line-height: 1;
+  opacity: 0.15;
+  filter: blur(0.2px);
+  animation: heartFloat 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes heartFloat {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-8deg);
+  }
+  to {
+    transform: translate3d(var(--dx, 20px), var(--dy, -44px), 0) rotate(9deg);
+  }
+}
+
+.slide:not(.is-active) .orb,
+.slide:not(.is-active) .star {
+  animation-play-state: paused;
 }
 
 /* ---------- лепестки ---------- */
@@ -330,6 +479,20 @@ button {
 
 .letterWrap > * {
   grid-area: 1 / 1;
+}
+
+.slide--letter::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(84vw, 780px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 66%);
+  z-index: 0;
+  pointer-events: none;
 }
 
 /* конверт */
@@ -566,15 +729,55 @@ button {
 .slide--content {
   justify-content: center;
   padding-top: clamp(56px, 8vh, 90px);
-  background: linear-gradient(180deg, #f7e3df 0%, #f3dcda 100%);
+  background: linear-gradient(135deg, #f7e3df 0%, #f3dcda 38%, #f9eae5 64%, #f2d7d5 100%);
+  background-size: 220% 220%;
+  animation: bgShift 34s ease-in-out infinite alternate;
   color: #4a352f;
 }
 
+.slide--content:not(.is-active) {
+  animation-play-state: paused;
+}
+
+.slide--content::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(92vw, 900px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 64%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.slide--content::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 35%, transparent 55%, rgba(160, 90, 95, 0.13) 100%);
+}
+
+@keyframes bgShift {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 100%;
+  }
+}
+
 #promisesSlide {
-  background: linear-gradient(180deg, #f4dcda 0%, #f8e8e4 55%, #f2d9d6 100%);
+  background-image: linear-gradient(135deg, #f4dcda 0%, #f8e8e4 45%, #f2d9d6 70%, #f7e4e2 100%);
 }
 
 .sectionHead {
+  position: relative;
+  z-index: 1;
   max-width: 900px;
   margin: 0 auto clamp(26px, 4.5vw, 52px);
   text-align: center;
@@ -599,6 +802,8 @@ button {
 /* ---------- воспоминания ---------- */
 
 .notes {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(16px, 3vw, 30px);
@@ -677,6 +882,8 @@ button {
 /* ---------- обещания ---------- */
 
 .promises__list {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(14px, 2.4vw, 20px);
@@ -748,6 +955,15 @@ button {
   background: radial-gradient(70% 60% at 50% 42%, #351a2a 0%, #1a1020 45%, #0b0910 100%);
   padding-bottom: clamp(60px, 9vh, 100px);
   text-align: center;
+}
+
+.slide--final::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 50%, rgba(4, 3, 7, 0.55) 100%);
 }
 
 .final__glow {
