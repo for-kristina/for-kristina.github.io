@@ -36,6 +36,7 @@
     tgClose: $("#tgClose"),
     music: $("#music"),
     musicBtn: $("#musicBtn"),
+    soundHint: $("#soundHint"),
   };
 
   const deck = {
@@ -665,6 +666,8 @@
     }
 
     function openTelegram() {
+      if (window.__pauseMusic) window.__pauseMusic();
+
       const tg = C.tg || {};
       if (el.tgText) el.tgText.textContent = tg.text || "";
 
@@ -742,11 +745,13 @@
   function initMusic() {
     const audio = el.music;
     const btn = el.musicBtn;
+    const hint = el.soundHint;
     if (!audio || !btn) return;
 
     const TARGET = 0.38;
     let playing = false;
     let starting = false;
+    let session = 0;
     let fadeRaf = 0;
 
     audio.volume = 0;
@@ -779,11 +784,13 @@
       btn.classList.toggle("is-on", value);
       btn.setAttribute("aria-pressed", String(value));
       btn.setAttribute("aria-label", value ? "Выключить музыку" : "Включить музыку");
+      if (value && hint) hint.classList.add("is-hidden");
     }
 
     function play() {
       if (playing || starting) return;
       starting = true;
+      const id = ++session;
 
       // файл начинается со стыка (кроссфейд), поэтому первый запуск — сразу с тела лупа
       if (audio.readyState >= 1 && audio.currentTime < 0.05) {
@@ -795,26 +802,32 @@
 
       ready
         .then(() => {
+          if (id !== session) return;
           starting = false;
           setPlaying(true);
           fadeTo(TARGET, 1600);
         })
         .catch(() => {
+          if (id !== session) return;
           starting = false;
           setPlaying(false);
+          if (hint) hint.classList.remove("is-hidden");
         });
     }
 
     function pause() {
-      if (!playing) return;
+      if (!playing && !starting) return;
+      session += 1;
+      starting = false;
       setPlaying(false);
-      fadeTo(0, 500);
+      fadeTo(0, 400);
       window.setTimeout(() => {
         if (!playing) audio.pause();
-      }, 560);
+      }, 450);
     }
 
     btn.addEventListener("click", () => (playing ? pause() : play()));
+    if (hint) hint.addEventListener("click", () => play());
 
     const kick = (event) => {
       if (event && event.target && event.target.closest && event.target.closest("#musicBtn")) return;
@@ -826,7 +839,7 @@
     window.addEventListener("pointerdown", kick, { passive: true });
     window.addEventListener("keydown", kick);
 
-    // пробуем включить сразу, без нажатия; если браузер запретит — сработает первый тап
+    // пробуем включить сразу, без нажатия; если браузер запретит — покажем подсказку
     const autoStart = () => play();
     if (audio.readyState >= 1) {
       autoStart();
@@ -834,8 +847,15 @@
       audio.addEventListener("loadedmetadata", autoStart, { once: true });
     }
 
+    // уходя в другое приложение (Telegram), музыка глохнет
+    window.__pauseMusic = pause;
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) pause();
+    });
+
     audio.addEventListener("error", () => {
       btn.hidden = true;
+      if (hint) hint.hidden = true;
     });
   }
 
@@ -865,6 +885,7 @@
       }
       updateNav();
       if (heart) heart.setVisible(deck.current === 0);
+      if (el.soundHint && deck.current !== 0) el.soundHint.classList.add("is-hidden");
       if (deck.current === deck.finalIndex && finalCtl) finalCtl.arm();
     }
 
