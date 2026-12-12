@@ -19,6 +19,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QR_OUT = os.path.join(ROOT, "assets", "qr", "heart-qr.png")
+PRINT_PNG = os.path.join(ROOT, "assets", "qr", "card-a6.png")
+PRINT_PDF = os.path.join(ROOT, "assets", "qr", "card-a6.pdf")
 OG_OUT = os.path.join(ROOT, "assets", "og.jpg")
 
 CREAM = (251, 243, 231)
@@ -70,6 +72,82 @@ def heart_cloud(cx, cy, size, count=900, seed=3):
             continue
         pts.append((cx + x * size, cy - y * size, rnd.random()))
     return pts
+
+
+def draw_print_card(url):
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_H, border=0)
+    qr.add_data(url)
+    qr.make(fit=True)
+    matrix = qr.get_matrix()
+    n = len(matrix)
+
+    # A6 при 300 dpi
+    W, H = 1240, 1748
+    img = Image.new("RGB", (W, H), CREAM)
+    d = ImageDraw.Draw(img)
+
+    glow = Image.new("L", (W, H), 0)
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse((60, 160, W - 60, H - 200), fill=70)
+    glow = glow.filter(ImageFilter.GaussianBlur(160))
+    img = Image.composite(Image.new("RGB", (W, H), (255, 250, 242)), img, glow)
+    d = ImageDraw.Draw(img)
+
+    spaced_text(d, (W / 2, 150), "ДЛЯ КРИСТИНЫ", font("segoeuil.ttf", 24), MUTED, spacing=11, anchor="mm")
+
+    plate = 900
+    px, py = (W - plate) // 2, 300
+    d.rounded_rectangle((px, py, px + plate, py + plate), radius=58, fill=PLATE)
+
+    quiet = 4
+    cell = plate / (n + quiet * 2)
+    ox = px + quiet * cell
+    oy = py + quiet * cell
+
+    finders = {(0, 0), (n - 7, 0), (0, n - 7)}
+    skip = set()
+    for fx, fy in finders:
+        for yy in range(fy, fy + 7):
+            for xx in range(fx, fx + 7):
+                skip.add((xx, yy))
+
+    logo = 7
+    lx0 = (n - logo) // 2
+    ly0 = (n - logo) // 2
+    for yy in range(ly0, ly0 + logo):
+        for xx in range(lx0, lx0 + logo):
+            skip.add((xx, yy))
+
+    for y in range(n):
+        for x in range(n):
+            if (x, y) in skip or not matrix[y][x]:
+                continue
+            x0 = ox + x * cell
+            y0 = oy + y * cell
+            d.rounded_rectangle((x0, y0, x0 + cell - 0.5, y0 + cell - 0.5), radius=cell * 0.3, fill=ROSE)
+
+    for fx, fy in finders:
+        for yy in range(fy, fy + 7):
+            for xx in range(fx, fx + 7):
+                if not matrix[yy][xx]:
+                    continue
+                x0 = ox + xx * cell
+                y0 = oy + yy * cell
+                d.rectangle((x0, y0, x0 + cell, y0 + cell), fill=ROSE)
+
+    hx = ox + (lx0 + logo / 2) * cell
+    hy = oy + (ly0 + logo / 2) * cell
+    d.polygon(heart_outline(hx, hy + cell * 0.35, cell * logo * 0.95), fill=ROSE)
+
+    spaced_text(d, (W / 2, py + plate + 70), "наведи камеру", font("segoepr.ttf", 46), ROSE_DARK, spacing=1, anchor="mm")
+    d.polygon(heart_outline(W / 2, py + plate + 170, 30), fill=ROSE)
+
+    spaced_text(d, (W / 2, H - 190), "твой котёнок", font("segoepr.ttf", 38), MUTED, spacing=1, anchor="mm")
+
+    os.makedirs(os.path.dirname(QR_OUT), exist_ok=True)
+    img.save(PRINT_PNG, "PNG")
+    img.save(PRINT_PDF, "PDF", resolution=300)
+    return PRINT_PDF
 
 
 def draw_qr_card(url):
@@ -213,8 +291,11 @@ def verify(path, expected):
 if __name__ == "__main__":
     url = sys.argv[1] if len(sys.argv) > 1 else "https://example.com/"
     qr_path, encoded = draw_qr_card(url)
+    card_path = draw_print_card(url)
     og_path = draw_og()
     print("QR:", qr_path)
+    print("Карточка A6:", card_path)
     print("OG:", og_path)
     print("зашита ссылка:", encoded)
     print(verify(qr_path, encoded))
+    print(verify(PRINT_PNG, encoded))
