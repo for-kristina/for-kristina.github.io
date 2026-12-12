@@ -34,6 +34,8 @@
     tgLink: $("#tgLink"),
     tgSmall: $("#tgSmall"),
     tgClose: $("#tgClose"),
+    music: $("#music"),
+    musicBtn: $("#musicBtn"),
   };
 
   const deck = {
@@ -631,6 +633,88 @@
   }
 
   /* ==========================================================
+     музыка: зацикленный трек с 35-й секунды
+     ========================================================== */
+
+  function initMusic() {
+    const audio = el.music;
+    const btn = el.musicBtn;
+    if (!audio || !btn) return;
+
+    const TARGET = 0.38;
+    let playing = false;
+    let starting = false;
+    let fadeRaf = 0;
+
+    audio.volume = 0;
+    audio.loop = true;
+
+    function fadeTo(value, duration) {
+      cancelAnimationFrame(fadeRaf);
+      const from = audio.volume;
+      const t0 = performance.now();
+
+      const step = (now) => {
+        const p = clamp((now - t0) / duration, 0, 1);
+        audio.volume = from + (value - from) * p;
+        if (p < 1) fadeRaf = requestAnimationFrame(step);
+      };
+      fadeRaf = requestAnimationFrame(step);
+    }
+
+    function setPlaying(value) {
+      playing = value;
+      btn.classList.toggle("is-on", value);
+      btn.setAttribute("aria-pressed", String(value));
+      btn.setAttribute("aria-label", value ? "Выключить музыку" : "Включить музыку");
+    }
+
+    function play() {
+      if (playing || starting) return;
+      starting = true;
+
+      const promise = audio.play();
+      const ready = promise && promise.then ? promise : Promise.resolve();
+
+      ready
+        .then(() => {
+          starting = false;
+          setPlaying(true);
+          fadeTo(TARGET, 2200);
+        })
+        .catch(() => {
+          starting = false;
+          setPlaying(false);
+        });
+    }
+
+    function pause() {
+      if (!playing) return;
+      setPlaying(false);
+      fadeTo(0, 500);
+      window.setTimeout(() => {
+        if (!playing) audio.pause();
+      }, 560);
+    }
+
+    btn.addEventListener("click", () => (playing ? pause() : play()));
+
+    const kick = (event) => {
+      if (event && event.target && event.target.closest && event.target.closest("#musicBtn")) return;
+      window.removeEventListener("pointerdown", kick);
+      window.removeEventListener("keydown", kick);
+      play();
+    };
+
+    window.addEventListener("pointerdown", kick, { passive: true });
+    window.addEventListener("keydown", kick);
+
+    audio.addEventListener("error", () => {
+      btn.hidden = true;
+    });
+  }
+
+  /* ==========================================================
      пошаговая навигация
      ========================================================== */
 
@@ -721,6 +805,7 @@
   buildNotes();
   buildPromises();
   initPetals();
+  initMusic();
 
   const heart = initHeartCanvas();
   const letter = initLetter(() => {
