@@ -694,7 +694,7 @@
         .then(() => {
           starting = false;
           setPlaying(true);
-          fadeTo(TARGET, 2200);
+          fadeTo(TARGET, 1600);
         })
         .catch(() => {
           starting = false;
@@ -722,6 +722,14 @@
 
     window.addEventListener("pointerdown", kick, { passive: true });
     window.addEventListener("keydown", kick);
+
+    // пробуем включить сразу, без нажатия; если браузер запретит — сработает первый тап
+    const autoStart = () => play();
+    if (audio.readyState >= 1) {
+      autoStart();
+    } else {
+      audio.addEventListener("loadedmetadata", autoStart, { once: true });
+    }
 
     audio.addEventListener("error", () => {
       btn.hidden = true;
