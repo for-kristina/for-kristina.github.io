@@ -113,9 +113,9 @@ window.CONTENT = {
   tg: {
     kicker: "внимание",
     title: "Дальше — в Telegram",
-    text: "Сейчас откроется мой Telegram. Напиши мне туда — там и продолжим.",
-    button: "Открыть Telegram",
+    text: "Сейчас откроется мой бот. Там продолжение — и возможность ответить мне.",
+    button: "Открыть бота",
     small: "",
-    link: "https://t.me/cat_snoopy",
+    link: "https://t.me/ForKristiniBot?start=site",
   },
 };
