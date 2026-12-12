@@ -283,6 +283,9 @@
     C.reasons.forEach((text, i) => {
       const li = document.createElement("li");
       li.dataset.n = String(i + 1);
+      if (C.highlightReason && i + 1 === Number(C.highlightReason)) {
+        li.classList.add("is-highlight");
+      }
       li.textContent = text;
       el.reasonsList.appendChild(li);
     });

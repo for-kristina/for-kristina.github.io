@@ -858,6 +858,26 @@ button {
   color: #c08d7a;
 }
 
+.reasons li.is-highlight {
+  margin-left: -10px;
+  padding: 8px 10px 8px 34px;
+  border-radius: 6px;
+  background: rgba(201, 85, 106, 0.12);
+  color: #7e2c40;
+  font-weight: 500;
+}
+
+.reasons li.is-highlight::before {
+  left: 10px;
+  top: 0.6em;
+  color: #a8374b;
+}
+
+.reasons li.is-highlight::after {
+  content: " ♥";
+  color: #c9556a;
+}
+
 .reasonsHint {
   position: relative;
   z-index: 1;
