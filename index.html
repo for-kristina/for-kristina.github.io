@@ -140,12 +140,12 @@
 
     .stepBadge {
       align-self: center;
-      margin-top: 14px;
+      margin-top: calc(14px + env(safe-area-inset-top));
       padding: 6px 16px;
       border-radius: 999px;
-      font-size: 0.65rem;
+      font-size: 0.7rem;
       font-weight: 600;
-      letter-spacing: 0.24em;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
       color: rgba(255, 240, 245, 0.9);
       background: rgba(30, 12, 38, 0.55);
@@ -190,6 +190,29 @@
       padding: 15px 20px;
     }
 
+    .btn--icon svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    :focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 4px;
+    }
+
+    body.is-day-mode :focus-visible {
+      outline-color: #a90f3a;
+    }
+
     .btn--prev {
       border-color: rgba(255, 255, 255, 0.22);
       background: rgba(28, 12, 36, 0.75);
@@ -213,7 +236,7 @@
 
     .btn--next {
       border-color: rgba(255, 180, 200, 0.45);
-      background: linear-gradient(135deg, #ff3e6c 0%, #ff758f 55%, #ff9a6c 100%);
+      background: linear-gradient(135deg, #a90f3a 0%, #c9184a 55%, #d63a5e 100%);
       color: #fff;
       box-shadow:
         0 14px 36px -10px rgba(255, 62, 108, 0.75),
@@ -243,10 +266,10 @@
     }
 
     .btn--yes {
-      background: linear-gradient(135deg, #ff2e63 0%, #ff6b8b 50%, #ff9e6d 100%);
+      background: linear-gradient(135deg, #a90f3a 0%, #c9184a 55%, #d63a5e 100%);
       color: #fff;
       box-shadow:
-        0 16px 45px -10px rgba(255, 46, 99, 0.9),
+        0 16px 45px -10px rgba(169, 15, 58, 0.9),
         0 0 25px rgba(255, 107, 139, 0.45),
         inset 0 1px 1px rgba(255, 255, 255, 0.45);
     }
@@ -271,6 +294,35 @@
       color: #fff;
     }
 
+    .nojs {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      z-index: 200;
+      padding: 16px 18px;
+      border-radius: 16px;
+      background: #fff5f8;
+      color: #3d1b29;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      box-shadow: 0 18px 40px -18px rgba(80, 20, 40, 0.45);
+    }
+
+    .nojs p {
+      margin: 0 0 6px;
+    }
+
+    .nojs p:last-child {
+      margin-bottom: 0;
+    }
+
+    .nojs a {
+      color: #c9184a;
+      font-weight: 600;
+    }
+
     /* ---------- Сцена и слайды ---------- */
     .stage {
       position: fixed;
@@ -286,7 +338,8 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: clamp(64px, 10vh, 104px) 20px 115px;
+      justify-content: safe center;
+      padding: clamp(64px, 10vh, 104px) 20px calc(115px + env(safe-area-inset-bottom));
       opacity: 0;
       visibility: hidden;
       transform: scale(0.97) translateY(20px);
@@ -316,10 +369,16 @@
     .hero__inner {
       position: relative;
       max-width: 860px;
-      padding: 36px 28px;
-      border-radius: 32px;
-      background: radial-gradient(circle at 50% 50%, rgba(45, 14, 54, 0.38), rgba(20, 7, 28, 0.1) 75%);
-      backdrop-filter: blur(3px);
+      padding: 0 12px;
+    }
+
+    .hero__inner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(closest-side, rgba(18, 7, 27, 0.55), rgba(18, 7, 27, 0.2) 60%, transparent 100%);
     }
 
     .hero__badge {
@@ -332,9 +391,9 @@
       background: rgba(255, 62, 108, 0.16);
       border: 1px solid rgba(255, 120, 150, 0.38);
       color: #ffb8c9;
-      font-size: 0.68rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      letter-spacing: 0.28em;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
       box-shadow: 0 0 24px rgba(255, 62, 108, 0.25);
       opacity: 0;
@@ -360,12 +419,55 @@
 
     .hero__sub {
       margin: 22px auto 0;
-      max-width: 440px;
+      max-width: 520px;
       font-size: clamp(0.88rem, 2.2vw, 1.02rem);
       color: rgba(255, 225, 235, 0.78);
       letter-spacing: 0.04em;
       opacity: 0;
       animation: fadeUp 1.7s var(--ease) 0.6s forwards;
+    }
+
+    .hero__from {
+      margin: 12px 0 0;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255, 225, 235, 0.78);
+      opacity: 0;
+      animation: fadeUp 1.7s var(--ease) 0.75s forwards;
+    }
+
+    .hero__resume {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 22px 0 0;
+      padding: 10px 18px;
+      min-height: 44px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 158, 184, 0.5);
+      background: rgba(255, 62, 108, 0.14);
+      color: #ffd9e2;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.25s, border-color 0.25s, transform 0.2s;
+    }
+
+    .hero__resume:hover {
+      background: rgba(255, 62, 108, 0.24);
+      border-color: rgba(255, 158, 184, 0.8);
+    }
+
+    .hero__resume:active {
+      transform: scale(0.98);
+    }
+
+    .hero__resume[hidden] {
+      display: none;
     }
 
     @keyframes fadeUp {
@@ -409,9 +511,9 @@
       border-radius: 999px;
       background: rgba(255, 62, 108, 0.2);
       border: 1px solid rgba(255, 120, 150, 0.35);
-      font-size: 0.64rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      letter-spacing: 0.26em;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
       color: #ffadc2;
     }
@@ -615,7 +717,7 @@
 
     .envelope {
       position: relative;
-      width: min(360px, 78vw);
+      width: min(440px, 78vw);
       aspect-ratio: 1.45 / 1;
       border: 0;
       padding: 0;
@@ -681,8 +783,8 @@
       clip-path: polygon(0 0, 100% 0, 50% 100%);
       transform-origin: top center;
       border-radius: 12px 12px 0 0;
-      background: linear-gradient(180deg, #ffdbe3 0%, #f59fb4 100%);
-      filter: drop-shadow(0 6px 10px rgba(160, 40, 70, 0.28));
+      background: linear-gradient(180deg, #ffd0dc 0%, #ef7f9b 100%);
+      filter: drop-shadow(0 6px 10px rgba(160, 40, 70, 0.32));
       transition: transform 0.75s var(--ease), z-index 0s 0.3s;
     }
 
@@ -813,11 +915,11 @@
       padding: 4px 12px;
       border-radius: 999px;
       background: rgba(255, 62, 108, 0.1);
-      font-size: 0.62rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      letter-spacing: 0.26em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: #c92a58;
+      color: #b01f4a;
     }
 
     .paper__to {
@@ -862,20 +964,28 @@
     .paper__num {
       position: absolute;
       left: 50%;
-      bottom: 14px;
+      bottom: 16px;
       translate: -50% 0;
       margin: 0;
       font-family: var(--sans);
-      font-size: 0.58rem;
+      font-size: 0.75rem;
       font-weight: 600;
-      letter-spacing: 0.22em;
-      color: #d47a96;
+      letter-spacing: 0.16em;
+      color: #8c3b53;
+    }
+
+    .paper {
+      padding-bottom: 38px;
+    }
+
+    .paper__body {
+      margin-bottom: 14px;
     }
 
     /* ---------- Секции контента (светлые красочные слайды) ---------- */
     .slide--content {
-      justify-content: center;
-      padding-top: clamp(60px, 8.5vh, 94px);
+      justify-content: flex-start;
+      padding-top: clamp(84px, 10vh, 108px);
       background:
         radial-gradient(60% 50% at 15% 15%, rgba(255, 168, 195, 0.55), transparent 70%),
         radial-gradient(60% 50% at 85% 20%, rgba(255, 200, 150, 0.55), transparent 70%),
@@ -899,11 +1009,11 @@
       border-radius: 999px;
       background: rgba(255, 62, 108, 0.12);
       border: 1px solid rgba(255, 62, 108, 0.24);
-      font-size: 0.62rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      letter-spacing: 0.28em;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
-      color: #d62458;
+      color: #a1143a;
     }
 
     .sectionHead__title {
@@ -912,7 +1022,7 @@
       font-weight: 600;
       font-size: clamp(2rem, 6.2vw, 3.2rem);
       line-height: 1.08;
-      background: linear-gradient(135deg, #5c132d 0%, #c9184a 55%, #e85d44 100%);
+      background: linear-gradient(135deg, #5c132d 0%, #a3123f 55%, #cf3a2c 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -946,7 +1056,6 @@
     }
 
     .note:hover {
-      transform: translateY(-5px) scale(1.015);
       box-shadow: 0 28px 56px -20px rgba(210, 45, 95, 0.4);
     }
 
@@ -997,11 +1106,11 @@
       padding: 3px 10px;
       border-radius: 999px;
       background: rgba(255, 62, 108, 0.1);
-      font-size: 0.58rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: #c92656;
+      color: #b01f4a;
     }
 
     .note__title {
@@ -1015,14 +1124,14 @@
 
     .note__text {
       margin: 0;
-      font-size: clamp(0.82rem, 1.75vw, 0.94rem);
+      font-size: clamp(0.88rem, 1.75vw, 0.96rem);
       line-height: 1.62;
       color: #5e3443;
     }
 
     /* ---------- 100 причин ---------- */
     .slide--reasons {
-      padding-top: clamp(44px, 6.5vh, 72px);
+      padding-top: clamp(84px, 10vh, 108px);
     }
 
     .reasonsCard {
@@ -1053,6 +1162,11 @@
       border-radius: 3px;
     }
 
+    .reasonsCard:focus-visible {
+      outline: 2px solid #ff8eae;
+      outline-offset: 4px;
+    }
+
     .reasons {
       margin: 0;
       padding: 0;
@@ -1064,11 +1178,11 @@
     .reasons li {
       position: relative;
       break-inside: avoid;
-      margin: 0 0 12px;
+      margin: 0 0 13px;
       padding: 4px 6px 4px 32px;
       border-radius: 8px;
-      font-size: 0.84rem;
-      line-height: 1.48;
+      font-size: 0.9rem;
+      line-height: 1.55;
       color: #4f2636;
       transition: background 0.25s;
     }
@@ -1082,10 +1196,10 @@
       position: absolute;
       left: 6px;
       top: 0.45em;
-      font-size: 0.62rem;
+      font-size: 0.68rem;
       font-weight: 700;
       letter-spacing: 0.04em;
-      color: #e04876;
+      color: #a81a43;
     }
 
     .reasons li.is-highlight {
@@ -1114,11 +1228,11 @@
       position: relative;
       z-index: 1;
       margin: 12px 0 0;
-      font-size: 0.6rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      letter-spacing: 0.26em;
+      letter-spacing: 0.2em;
       text-transform: uppercase;
-      color: #c23b67;
+      color: #a3305a;
     }
 
     /* ---------- Обещания (Чего я хочу) ---------- */
@@ -1152,7 +1266,6 @@
     }
 
     .promise:hover {
-      transform: translateY(-4px);
       box-shadow: 0 26px 52px -20px rgba(210, 45, 95, 0.4);
     }
 
@@ -1202,7 +1315,7 @@
 
     .promise__text {
       margin: 0;
-      font-size: clamp(0.8rem, 1.65vw, 0.92rem);
+      font-size: clamp(0.86rem, 1.65vw, 0.94rem);
       line-height: 1.58;
       color: #5e3443;
     }
@@ -1255,11 +1368,11 @@
       border-radius: 999px;
       background: rgba(255, 62, 108, 0.2);
       border: 1px solid rgba(255, 130, 165, 0.38);
-      font-size: 0.62rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      letter-spacing: 0.36em;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      color: #ffb8ca;
+      color: #ffc4d3;
     }
 
     .final__question {
@@ -1306,13 +1419,14 @@
 
     .final__again {
       margin-top: 22px;
-      padding: 8px 14px;
+      padding: 10px 16px;
+      min-height: 44px;
       border: 0;
       background: none;
       font-family: var(--sans);
-      font-size: 0.66rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       color: #ffadc2;
       text-decoration: underline;
@@ -1323,14 +1437,15 @@
     .final__noLink {
       display: block;
       margin: 16px auto 0;
-      padding: 8px 10px;
+      padding: 10px 14px;
+      min-height: 44px;
       border: 0;
       background: none;
       font-family: var(--sans);
-      font-size: 0.62rem;
-      letter-spacing: 0.2em;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: rgba(255, 180, 200, 0.65);
+      color: rgba(255, 180, 200, 0.78);
       text-decoration: underline;
       text-underline-offset: 4px;
       cursor: pointer;
@@ -1423,6 +1538,24 @@
       pointer-events: none;
     }
 
+    .nav::before {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 160px;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(to top, rgba(18, 7, 27, 0.96) 0, rgba(18, 7, 27, 0.86) 46%, rgba(18, 7, 27, 0) 100%);
+      opacity: 1;
+      transition: opacity 0.4s var(--ease), background 0.4s var(--ease);
+    }
+
+    body.is-day-mode .nav::before {
+      background: linear-gradient(to top, rgba(255, 240, 244, 0.97), rgba(255, 240, 244, 0));
+    }
+
     /* ---------- Музыка ---------- */
     .musicBtn {
       position: fixed;
@@ -1478,6 +1611,19 @@
       box-shadow: 0 10px 25px -4px rgba(255, 62, 108, 0.75);
     }
 
+    body.is-day-mode .musicBtn {
+      background: rgba(255, 255, 255, 0.82);
+      border-color: rgba(220, 80, 115, 0.35);
+      color: #b02a52;
+      box-shadow: 0 10px 26px -10px rgba(170, 50, 80, 0.35);
+    }
+
+    body.is-day-mode .musicBtn.is-on {
+      background: linear-gradient(135deg, #ff3e6c, #ff8e6e);
+      border-color: rgba(255, 255, 255, 0.4);
+      color: #fff;
+    }
+
     .musicBtn.is-on .musicBtn__bars i {
       animation: eq 1.1s ease-in-out infinite;
     }
@@ -1501,9 +1647,9 @@
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       color: #ffd0dc;
-      font-size: 0.6rem;
+      font-size: 0.7rem;
       font-weight: 600;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       box-shadow: 0 10px 24px -6px rgba(255, 62, 108, 0.45);
       cursor: pointer;
@@ -1543,20 +1689,25 @@
       display: grid;
       place-items: center;
       padding: 20px;
+      overflow-y: auto;
       background: rgba(14, 5, 20, 0.78);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.5s var(--ease), visibility 0.5s;
+      pointer-events: none;
+      transition: opacity 0.5s var(--ease), visibility 0s 0.5s;
     }
 
     .tg.is-open {
       opacity: 1;
       visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.5s var(--ease), visibility 0s;
     }
 
     .tg__card {
+      position: relative;
       width: min(440px, 100%);
       padding: clamp(30px, 6vw, 46px) clamp(24px, 5vw, 40px);
       border-radius: 28px;
@@ -1572,6 +1723,33 @@
 
     .tg.is-open .tg__card {
       transform: none;
+    }
+
+    .tg__x {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(255, 230, 238, 0.8);
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.25s, color 0.25s, transform 0.25s;
+    }
+
+    .tg__x:hover {
+      background: rgba(255, 62, 108, 0.2);
+      color: #fff;
+    }
+
+    .tg__x:active {
+      transform: scale(0.94);
     }
 
     .tg__icon {
@@ -1591,9 +1769,9 @@
 
     .tg__kicker {
       margin: 0 0 10px;
-      font-size: 0.6rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      letter-spacing: 0.34em;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
       color: #ffadc2;
     }
@@ -1620,20 +1798,25 @@
 
     .tg__small {
       margin: 14px 0 0;
-      font-size: 0.65rem;
-      color: rgba(255, 255, 255, 0.4);
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .tg__small:empty {
+      display: none;
     }
 
     .tg__close {
       margin-top: 18px;
-      padding: 8px 14px;
+      padding: 12px 16px;
+      min-height: 44px;
       border: 0;
       background: none;
-      font-size: 0.72rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: rgba(255, 220, 230, 0.5);
+      color: rgba(255, 230, 238, 0.8);
       cursor: pointer;
     }
 
@@ -1654,23 +1837,240 @@
       .slide {
         padding-left: 16px;
         padding-right: 16px;
-        padding-bottom: 104px;
+        padding-bottom: calc(104px + env(safe-area-inset-bottom));
+      }
+      .hero__title {
+        font-size: clamp(1.75rem, 7.6vw, 2.4rem);
       }
       .paper {
         rotate: 0deg;
         min-height: clamp(320px, 46vh, 420px);
       }
     }
+    @media (max-width: 460px) {
+      .nav {
+        gap: 8px;
+        padding-left: 8px;
+        padding-right: 8px;
+      }
+
+      .nav .btn--next {
+        padding: 13px 18px;
+        font-size: 0.74rem;
+        letter-spacing: 0.1em;
+      }
+
+      .nav .btn--icon {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+      }
+
+      .musicBtn {
+        width: 44px;
+        height: 44px;
+        right: 12px;
+        bottom: calc(18px + env(safe-area-inset-bottom));
+      }
+
+      .soundHint {
+        right: 12px;
+        bottom: calc(72px + env(safe-area-inset-bottom));
+        padding: 8px 12px;
+        font-size: 0.7rem;
+      }
+    }
+
+    @media (max-height: 820px) {
+      .slide {
+        padding-top: 72px;
+        padding-bottom: calc(104px + env(safe-area-inset-bottom));
+      }
+
+      .sectionHead {
+        margin-bottom: 18px;
+      }
+    }
+
+    @media (max-height: 560px) {
+      .slide {
+        padding-top: 56px;
+        padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      }
+
+      .slide--letter {
+        padding-top: 66px;
+      }
+
+      .paper__body p {
+        max-width: 62ch;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .hero__inner {
+        padding: 14px 12px;
+      }
+
+      .hero__badge {
+        display: none;
+      }
+
+      .hero__title {
+        font-size: clamp(1.6rem, 5.2vw, 2.4rem);
+      }
+
+      .hero__sub {
+        margin-top: 10px;
+        font-size: 0.8rem;
+      }
+
+      .paper {
+        min-height: 0;
+        padding: 16px 18px 28px;
+      }
+
+      .paper__date {
+        margin-bottom: 8px;
+      }
+
+      .paper__to {
+        margin-bottom: 8px;
+        font-size: 1.5rem;
+      }
+
+      .paper__body p {
+        font-size: 0.88rem;
+        line-height: 1.48;
+      }
+
+      .paper__sign {
+        margin-top: 10px !important;
+        font-size: 1.4rem !important;
+      }
+
+      .paper__num {
+        bottom: 8px;
+      }
+
+      .sectionHead {
+        margin-bottom: 10px;
+      }
+
+      .sectionHead__title {
+        font-size: 1.5rem;
+      }
+
+      .sectionHead__kicker {
+        margin-bottom: 6px;
+        padding: 4px 10px;
+        font-size: 0.55rem;
+      }
+
+      .note {
+        padding: 12px 14px;
+      }
+
+      .note__title {
+        font-size: 1rem;
+      }
+
+      .note__text {
+        font-size: 0.72rem;
+        line-height: 1.4;
+      }
+
+      .promise {
+        padding: 10px 12px;
+      }
+
+      .promise__text {
+        font-size: 0.7rem;
+        line-height: 1.4;
+      }
+
+      .final__kicker {
+        margin-bottom: 8px;
+      }
+
+      .final__question {
+        margin-bottom: 20px;
+        font-size: 1.6rem;
+      }
+
+      .reasonsCard {
+        max-height: 44vh;
+      }
+
+      .tg__card {
+        margin: auto;
+        padding: 20px 18px;
+        border-radius: 20px;
+      }
+
+      .tg__icon {
+        width: 38px;
+        height: 38px;
+        margin-bottom: 10px;
+        font-size: 1.1rem;
+      }
+
+      .tg__kicker {
+        margin-bottom: 6px;
+      }
+
+      .tg__title {
+        margin-bottom: 8px;
+        font-size: 1.4rem;
+      }
+
+      .tg__text {
+        margin-bottom: 14px;
+        font-size: 0.82rem;
+        line-height: 1.5;
+      }
+
+      .tg__link {
+        padding: 13px 20px;
+      }
+
+      .tg__close {
+        margin-top: 8px;
+        padding: 10px 14px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        transition-delay: 0s !important;
+      }
+
+      .hero__badge,
+      .hero__title,
+      .hero__sub {
+        opacity: 1 !important;
+      }
+    }
   </style>
 </head>
 <body>
+  <noscript>
+    <div class="nojs">
+      <p>Для письма нужен JavaScript.</p>
+      <p>Включи его или напиши мне в Telegram: <a href="https://t.me/cat_snoopy">@cat_snoopy</a>.</p>
+    </div>
+  </noscript>
   <div class="aurora" aria-hidden="true"></div>
   <canvas id="bg" class="bg" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
 
-  <div class="topBar" aria-hidden="true">
-    <div class="progress"><span id="progressBar"></span></div>
-    <div class="stepBadge" id="stepBadge">Начало</div>
+  <div class="topBar">
+    <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+    <div class="stepBadge" id="stepBadge" aria-live="polite">Начало</div>
   </div>
 
   <main class="stage" id="stage">
@@ -1679,6 +2079,8 @@
         <div class="hero__badge">♥ личное послание</div>
         <h1 class="hero__title" id="heroTitle">Кристина, выслушай.<br />Мне есть что сказать.</h1>
         <p class="hero__sub">Одно письмо, наши тёплые мелочи и один искренний вопрос.</p>
+        <p class="hero__from">от Леона</p>
+        <button class="hero__resume" id="resumeBtn" type="button" hidden>Продолжить →</button>
       </div>
     </section>
 
@@ -1692,7 +2094,6 @@
           <span class="envelope__flap"></span>
           <span class="envelope__seal" aria-hidden="true">♥</span>
           <span class="envelope__name" id="envelopeName"></span>
-          <span class="envelope__hint">нажми на конверт</span>
         </button>
 
         <div class="paperHost" id="paperHost"></div>
@@ -1712,7 +2113,7 @@
         <p class="sectionHead__kicker">почему ты особенная</p>
         <h2 class="sectionHead__title">100 причин</h2>
       </header>
-      <div class="reasonsCard" id="reasonsCard">
+      <div class="reasonsCard" id="reasonsCard" tabindex="0" role="region" aria-label="100 причин, прокручиваемый список">
         <ol class="reasons" id="reasonsList"></ol>
       </div>
       <p class="reasonsHint" aria-hidden="true">листай внутри ↓</p>
@@ -1753,7 +2154,9 @@
   </main>
 
   <div class="nav" id="nav">
-    <button class="btn btn--prev btn--icon" id="prevBtn" type="button" aria-label="Назад" hidden>←</button>
+    <button class="btn btn--prev btn--icon" id="prevBtn" type="button" aria-label="Назад" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
     <button class="btn btn--next" id="nextBtn" type="button">Дальше →</button>
   </div>
 
@@ -1763,10 +2166,11 @@
 
   <button class="soundHint is-hidden" id="soundHint" type="button">включи звук ♪</button>
 
-  <audio id="music" src="assets/music/song.m4a" loop preload="auto"></audio>
+  <audio id="music" src="assets/music/song.m4a" loop preload="metadata"></audio>
 
   <div class="tg" id="tg" aria-hidden="true">
     <div class="tg__card" role="dialog" aria-modal="true" aria-labelledby="tgTitle">
+      <button class="tg__x" id="tgX" type="button" aria-label="Закрыть">×</button>
       <div class="tg__icon" aria-hidden="true">♥</div>
       <p class="tg__kicker">внимание</p>
       <h2 class="tg__title" id="tgTitle">Дальше — в Telegram</h2>
@@ -1794,6 +2198,7 @@
         stepBadge: $("#stepBadge"),
         stage: $("#stage"),
         heroTitle: $("#heroTitle"),
+        resumeBtn: $("#resumeBtn"),
         letterSlide: $("#letterSlide"),
         envelope: $("#envelope"),
         envelopeName: $("#envelopeName"),
@@ -1802,6 +2207,7 @@
         petals: $("#petals"),
         notes: $("#notes"),
         reasonsList: $("#reasonsList"),
+        reasonsCard: $("#reasonsCard"),
         promisesList: $("#promisesList"),
         finalAsk: $("#finalAsk"),
         noLink: $("#noLink"),
@@ -1825,6 +2231,7 @@
         tgLink: $("#tgLink"),
         tgSmall: $("#tgSmall"),
         tgClose: $("#tgClose"),
+        tgX: $("#tgX"),
         tgAgain: $("#tgAgain"),
         music: $("#music"),
         musicBtn: $("#musicBtn"),
@@ -2018,7 +2425,7 @@
       const ICONS = {
         heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a3.8 3.8 0 0 1 7-2 3.8 3.8 0 0 1 7 2c0 4.6-7 9-7 9Z"/></svg>',
         chat: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a7 7 0 0 1-10.3 6.2L5 20l1.8-4.4A7 7 0 1 1 20 12Z"/></svg>',
-        ear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 10a4 4 0 1 1 8 0c0 3-2 4-3 5.5S12 19 10 19"/><path d="M12 13.5a2 2 0 0 0 2-2"/></svg>',
+        ear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 1 1 12 0c0 3.5-2.5 4.5-3.5 6.5-.8 1.6-1.6 2.5-3 2.5a3.5 3.5 0 0 1-3.5-3.5"/><path d="M9.5 10a2.5 2.5 0 1 1 5 0c0 1.6-.9 2.2-1.6 3.2"/></svg>',
         clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 2"/></svg>',
       };
 
@@ -2267,6 +2674,8 @@
         let armed = false;
         let armedTimer = 0;
         let lastFlee = 0;
+        let tgTimer = 0;
+        let noRemoved = false;
 
         yesBtn.textContent = (data.yes || "Да").trim() + " ♥";
         noBtn.textContent = (data.no || "Нет").trim();
@@ -2292,15 +2701,41 @@
         }
 
         function resetNo() {
-          if (!loose || gone) return;
-          noBtn.classList.remove("is-loose");
-          noBtn.style.left = "";
-          noBtn.style.top = "";
-          noBtn.style.transform = "";
-          if (noBtn.parentElement !== choices) {
-            choices.appendChild(noBtn);
+          window.clearTimeout(tgTimer);
+          if (noOutcome) noOutcome.hidden = true;
+          if (finalAsk) finalAsk.hidden = false;
+          if (noLink) noLink.hidden = true;
+          if (tgAgain) tgAgain.hidden = true;
+          if (finalQuestion) {
+            finalQuestion.textContent = data.question || "Ты ко мне вернёшься?";
           }
+          if (finalNote) {
+            finalNote.textContent = noRemoved ? data.backNote || "" : "";
+            finalNote.hidden = noRemoved ? !data.backNote : true;
+          }
+
+          choices.classList.remove("is-done");
+          choices.inert = false;
+          if (noRemoved) {
+            noBtn.hidden = true;
+          } else {
+            noBtn.hidden = false;
+            noBtn.classList.remove("is-loose", "is-gone");
+            noBtn.style.cssText = "";
+            noBtn.textContent = (data.no || "Нет").trim();
+            if (noBtn.parentElement !== choices) {
+              choices.appendChild(noBtn);
+            }
+          }
+
+          yesBtn.style.transform = "";
+          yesBtn.classList.remove("is-grown");
+
+          dodges = 0;
           loose = false;
+          gone = false;
+          armed = false;
+          lastFlee = 0;
         }
 
         function safeSpot(width, height) {
@@ -2339,6 +2774,7 @@
 
         function vanish() {
           gone = true;
+          noRemoved = true;
           noBtn.classList.add("is-gone");
           window.setTimeout(() => { noBtn.hidden = true; }, 550);
           if (finalNote) {
@@ -2359,17 +2795,37 @@
         }
 
         function resetAsk() {
+          noRemoved = true;
           if (noOutcome) noOutcome.hidden = true;
           if (finalAsk) finalAsk.hidden = false;
           if (noLink) noLink.hidden = true;
           if (tgAgain) tgAgain.hidden = true;
+
           choices.classList.remove("is-done");
+          choices.inert = false;
           noBtn.hidden = true;
-          if (finalQuestion) finalQuestion.textContent = data.question || "Ты ко мне вернёшься?";
+          noBtn.classList.remove("is-loose", "is-gone");
+          noBtn.style.cssText = "";
+          if (noBtn.parentElement !== choices) {
+            choices.appendChild(noBtn);
+          }
+
+          yesBtn.style.transform = "";
+          yesBtn.classList.remove("is-grown");
+
+          if (finalQuestion) {
+            finalQuestion.textContent = data.question || "Ты ко мне вернёшься?";
+          }
           if (finalNote) {
             finalNote.textContent = data.backNote || "";
             finalNote.hidden = !data.backNote;
           }
+
+          dodges = 0;
+          loose = false;
+          gone = false;
+          armed = true;
+          lastFlee = 0;
         }
 
         function flee(event) {
@@ -2383,7 +2839,6 @@
           if (!armed || gone) return;
 
           if (dodges >= MAGIC) {
-            resetNo();
             vanish();
             return;
           }
@@ -2435,7 +2890,14 @@
           }
         }
 
+        function setInert(on) {
+          [el.stage, el.nav, el.musicBtn, el.soundHint].forEach((node) => {
+            if (node) node.inert = on;
+          });
+        }
+
         function openTelegram() {
+          if (!el.finalSlide || !el.finalSlide.classList.contains("is-active")) return;
           if (window.__pauseMusic) window.__pauseMusic();
           const tg = C.tg || {};
           if (el.tgText) el.tgText.textContent = tg.text || "";
@@ -2445,10 +2907,15 @@
           if (el.tgLink) {
             el.tgLink.textContent = tg.button || "Открыть Telegram";
             el.tgLink.href = ready ? link : "#";
+            el.tgLink.setAttribute("aria-disabled", ready ? "false" : "true");
           }
           if (el.tg) {
+            setInert(true);
             el.tg.classList.add("is-open");
             el.tg.setAttribute("aria-hidden", "false");
+            window.setTimeout(() => {
+              if (el.tgClose) el.tgClose.focus({ preventScroll: true });
+            }, 320);
           }
         }
 
@@ -2456,9 +2923,23 @@
           if (!el.tg) return;
           el.tg.classList.remove("is-open");
           el.tg.setAttribute("aria-hidden", "true");
+
+          if (el.stage) el.stage.inert = false;
+          if (el.musicBtn) el.musicBtn.inert = false;
+          if (el.soundHint) el.soundHint.inert = true;
+          if (el.nav) el.nav.inert = el.nav.classList.contains("is-hidden");
+
+          window.setTimeout(() => {
+            if (tgAgain && !tgAgain.hidden) {
+              tgAgain.focus({ preventScroll: true });
+            } else if (document.activeElement && document.activeElement.blur) {
+              document.activeElement.blur();
+            }
+          }, 60);
         }
 
         if (el.tgClose) el.tgClose.addEventListener("click", closeTelegram);
+        if (el.tgX) el.tgX.addEventListener("click", closeTelegram);
         if (el.tg) {
           el.tg.addEventListener("click", (e) => {
             if (e.target === el.tg) closeTelegram();
@@ -2466,8 +2947,38 @@
         }
         if (tgAgain) tgAgain.addEventListener("click", openTelegram);
 
+        document.addEventListener("keydown", (e) => {
+          if (!el.tg || !el.tg.classList.contains("is-open")) return;
+
+          if (e.key === "Escape") {
+            e.preventDefault();
+            closeTelegram();
+            return;
+          }
+
+          if (e.key !== "Tab") return;
+
+          const items = [el.tgX, el.tgLink, el.tgClose].filter((n) => n && !n.hidden);
+          if (!items.length) return;
+
+          const first = items[0];
+          const last = items[items.length - 1];
+          const active = document.activeElement;
+
+          if (e.shiftKey) {
+            if (active === first || !el.tg.contains(active)) {
+              e.preventDefault();
+              last.focus();
+            }
+          } else if (active === last || !el.tg.contains(active)) {
+            e.preventDefault();
+            first.focus();
+          }
+        });
+
         yesBtn.addEventListener("click", () => {
           choices.classList.add("is-done");
+          choices.inert = true;
           if (noBtn) noBtn.hidden = true;
           if (tgAgain) tgAgain.hidden = false;
           if (noLink) noLink.hidden = true;
@@ -2481,7 +2992,7 @@
           }
 
           burst();
-          window.setTimeout(openTelegram, 2400);
+          tgTimer = window.setTimeout(openTelegram, 2400);
         });
 
         return { arm, resetNo };
@@ -2611,15 +3122,51 @@
 
       /* ---------- Навигация ---------- */
       function initDeck(letter, heart, finalCtl) {
+        const RESUME_KEY = "kristina-progress-v1";
+        let restoring = false;
+
         deck.slides = $$(".slide", el.stage);
+        deck.slides.forEach((slide) => {
+          slide.tabIndex = -1;
+        });
         deck.letterIndex = deck.slides.indexOf(el.letterSlide);
         deck.finalIndex = deck.slides.indexOf(el.finalSlide);
+
+        function readProgress() {
+          try {
+            const raw = window.localStorage.getItem(RESUME_KEY);
+            if (!raw) return null;
+            const saved = JSON.parse(raw);
+            if (!saved || typeof saved.i !== "number" || saved.i < 1) return null;
+            if (saved.i >= deck.slides.length) return null;
+            return saved;
+          } catch (err) {
+            return null;
+          }
+        }
+
+        function saveProgress() {
+          if (restoring) return;
+          try {
+            window.localStorage.setItem(RESUME_KEY, JSON.stringify({
+              i: deck.current,
+              l: letter.opened,
+              p: letter.pageIndex,
+            }));
+          } catch (err) {
+            /* приватный режим — просто не сохраняем */
+          }
+        }
+
+        function hideResume() {
+          if (el.resumeBtn) el.resumeBtn.hidden = true;
+        }
 
         function getSlideLabel(idx) {
           const s = deck.slides[idx];
           if (!s) return "";
           if (s.classList.contains("slide--hero")) return "Начало";
-          if (s.classList.contains("slide--line")) return `Мысли · шаг ${idx} из ${deck.slides.length}`;
+          if (s.classList.contains("slide--line")) return "Мысли";
           if (s === el.letterSlide) return "Письмо для тебя";
           if (s.id === "memoriesSlide") return "Наши мелочи";
           if (s.id === "reasonsSlide") return "100 причин";
@@ -2637,8 +3184,16 @@
           document.body.classList.toggle("is-day-mode", Boolean(isDay));
 
           el.nav.classList.toggle("is-hidden", onFinal);
+          el.nav.inert = onFinal;
+          el.nav.setAttribute("aria-hidden", String(onFinal));
           if (el.prevBtn) el.prevBtn.hidden = deck.current === 0;
-          el.nextBtn.textContent = onLetter && !letter.opened ? "Открыть письмо ✉" : "Дальше →";
+          const narrow = window.innerWidth < 380;
+          const isHero = deck.current === 0;
+          el.nextBtn.textContent = isHero
+            ? "Начать →"
+            : onLetter && !letter.opened
+              ? (narrow ? "Открыть ✉" : "Открыть письмо ✉")
+              : "Дальше →";
           if (el.stepBadge) el.stepBadge.textContent = getSlideLabel(deck.current);
         }
 
@@ -2668,6 +3223,8 @@
           deck.slides[deck.current].classList.add("is-active");
           deck.slides[deck.current].scrollTop = 0;
           update();
+          hideResume();
+          saveProgress();
         }
 
         function advance() {
@@ -2677,9 +3234,13 @@
           if (deck.current === deck.letterIndex) {
             if (!letter.opened) {
               letter.open();
+              window.setTimeout(saveProgress, 760);
               return;
             }
-            if (letter.next()) return;
+            if (letter.next()) {
+              saveProgress();
+              return;
+            }
           }
 
           if (deck.current < deck.slides.length - 1) go(deck.current + 1);
@@ -2687,20 +3248,142 @@
 
         function back() {
           if (el.tg && el.tg.classList.contains("is-open")) return;
-          if (deck.current === deck.letterIndex && letter.opened && letter.prev()) return;
+          if (deck.current === deck.letterIndex && letter.opened && letter.prev()) {
+            saveProgress();
+            return;
+          }
           if (deck.current > 0) go(deck.current - 1);
         }
+
+        if (el.resumeBtn) {
+          const saved = readProgress();
+          if (saved) {
+            el.resumeBtn.textContent = `Продолжить: ${getSlideLabel(saved.i)} →`;
+            el.resumeBtn.hidden = false;
+            el.resumeBtn.addEventListener("click", () => {
+              restoring = true;
+              if (saved.i === deck.letterIndex && saved.l) {
+                letter.open();
+                window.setTimeout(() => {
+                  letter.show(clamp(saved.p || 0, 0, letter.pages.length - 1));
+                  updateNav();
+                }, 700);
+              }
+              go(saved.i);
+              restoring = false;
+              hideResume();
+              window.setTimeout(saveProgress, 900);
+            });
+          }
+        }
+
+        let touchX = 0;
+        let touchY = 0;
+        let touchAt = 0;
+        let touchOk = false;
+
+        el.stage.addEventListener("touchstart", (e) => {
+          touchOk = false;
+          if (e.touches.length !== 1) return;
+          if (e.target instanceof Element && e.target.closest("button, a, .reasonsCard")) return;
+          const t = e.touches[0];
+          touchX = t.clientX;
+          touchY = t.clientY;
+          touchAt = Date.now();
+          touchOk = true;
+        }, { passive: true });
+
+        el.stage.addEventListener("touchend", (e) => {
+          if (!touchOk) return;
+          touchOk = false;
+          if (el.tg && el.tg.classList.contains("is-open")) return;
+          const t = e.changedTouches[0];
+          if (!t) return;
+          const dx = t.clientX - touchX;
+          const dy = t.clientY - touchY;
+          if (Date.now() - touchAt > 900) return;
+          if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+          if (dx < 0) {
+            advance();
+          } else {
+            back();
+          }
+        }, { passive: true });
 
         el.nextBtn.addEventListener("click", advance);
         if (el.prevBtn) el.prevBtn.addEventListener("click", back);
 
+        if (el.reasonsCard) {
+          el.reasonsCard.addEventListener("keydown", (e) => {
+            const keys = ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "];
+            if (!keys.includes(e.key)) return;
+
+            const card = el.reasonsCard;
+            const max = card.scrollHeight - card.clientHeight;
+            if (max <= 0) return;
+
+            const atBottom = card.scrollTop >= max - 2;
+            const atTop = card.scrollTop <= 2;
+            const down = e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ";
+            const up = e.key === "ArrowUp" || e.key === "PageUp";
+
+            if ((down && atBottom) || (up && atTop)) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            if (e.key === "Home" || e.key === "End") {
+              card.scrollTo({ top: e.key === "Home" ? 0 : max, behavior: "auto" });
+              return;
+            }
+
+            const step = e.key === " " || e.key === "PageDown" || e.key === "PageUp"
+              ? card.clientHeight * 0.85
+              : 64;
+            card.scrollBy({ top: down ? step : -step, behavior: "auto" });
+          });
+        }
+
         document.addEventListener("keydown", (e) => {
           if (el.tg && el.tg.classList.contains("is-open")) return;
-          if (["ArrowRight", "ArrowDown", " ", "Enter"].includes(e.key)) {
-            if ((e.key === "Enter" || e.key === " ") && e.target.closest("button, a")) return;
+          if (e.altKey || e.ctrlKey || e.metaKey) return;
+
+          const isForward = ["ArrowRight", "ArrowDown", " ", "Enter", "PageDown"].includes(e.key);
+          const isBack = ["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key);
+          const isEdge = e.key === "Home" || e.key === "End";
+          if (!isForward && !isBack && !isEdge) return;
+
+          if ((e.key === "Enter" || e.key === " ") && e.target instanceof Element
+            && e.target.closest("button, a, input, textarea, select")) return;
+
+          const active = deck.slides[deck.current];
+          if (active && active.scrollHeight > active.clientHeight + 2) {
+            const max = active.scrollHeight - active.clientHeight;
+            const atTop = active.scrollTop <= 2;
+            const atBottom = active.scrollTop >= max - 2;
+            const down = isForward || e.key === "End";
+            const up = isBack || e.key === "Home";
+
+            if ((down && !atBottom) || (up && !atTop)) {
+              e.preventDefault();
+              if (isEdge) {
+                active.scrollTo({ top: e.key === "Home" ? 0 : max, behavior: "auto" });
+              } else {
+                const step = e.key === " " || e.key === "PageDown" || e.key === "PageUp"
+                  ? active.clientHeight * 0.85
+                  : 72;
+                active.scrollBy({ top: down ? step : -step, behavior: "auto" });
+              }
+              return;
+            }
+          }
+
+          if (isEdge) return;
+
+          if (isForward) {
             e.preventDefault();
             advance();
-          } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          } else {
             e.preventDefault();
             back();
           }
